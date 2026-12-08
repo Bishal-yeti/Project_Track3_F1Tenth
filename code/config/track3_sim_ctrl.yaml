@@ -1,0 +1,22 @@
+gym_bridge:
+  ros__parameters:
+    ego_namespace: 'ego_racecar'
+    ego_scan_topic: 'scan'
+    ego_odom_topic: 'odom'
+    ego_opp_odom_topic: 'opp_odom'
+    ego_drive_topic: 'drive'
+    opp_namespace: 'opp_racecar'
+    opp_scan_topic: 'opp_scan'
+    opp_odom_topic: 'odom'
+    opp_ego_odom_topic: 'opp_odom'
+    opp_drive_topic: 'opp_drive'
+    scan_distance_to_base_link: 0.0
+    scan_fov: 4.7
+    scan_beams: 1081
+    map_path: '/mnt/e/MyFiles/Downloads/leon/Project_Track3_F1Tenth/maps/Track3_F1Tenth'
+    map_img_ext: '.png'
+    num_agent: 1
+    sx: -7.65
+    sy: -0.75
+    stheta: 1.57
+    kb_teleop: False
