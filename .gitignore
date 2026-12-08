@@ -1,3 +1,7 @@
-Track3_F1Tenth.fbx
+﻿*.exe
+*.x86_64
+*_Data/
+Library/
+Temp/
 __pycache__/
 *.pyc
