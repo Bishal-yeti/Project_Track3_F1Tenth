@@ -1,6 +1,6 @@
 # Autonomous F1TENTH Project — `Track3_F1Tenth.fbx`
 
-**Assigned Track:** `Track3_F1Tenth.fbx` (Group 3: Nepal Suman, Tran Quang Minh Thang, Shuresta Vishal, Pham Huynh Minh Giet, Jaman Faiyes Ibne)  
+**Assigned Track:** `  
 **ROS 2 Distribution:** Humble Hawksbill (`Ubuntu 22.04` WSL)  
 **Simulator & Bridge:** `f1tenth_gym_ros` + `autodrive_gym_bridge.py` (AutoDRIVE F1TENTH topic interface: `/autodrive/f1tenth_1/lidar`, `/autodrive/f1tenth_1/throttle_command`, `/autodrive/f1tenth_1/steering_command`)
 
