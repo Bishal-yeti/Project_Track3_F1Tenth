@@ -1,0 +1,47 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Value: true
+    - Class: rviz_default_plugins/Map
+      Name: Map
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /map
+      Value: true
+    - Class: rviz_default_plugins/Path
+      Name: Smoothed Trajectory
+      Color: 40; 255; 80
+      Line Style: Lines
+      Line Width: 0.08
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /smoothed_path
+      Value: true
+    - Class: rviz_default_plugins/LaserScan
+      Name: LiDAR
+      Topic:
+        Value: /autodrive/f1tenth_1/lidar
+      Size (m): 0.06
+      Color: 255; 40; 40
+      Value: true
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Value: true
+  Global Options:
+    Fixed Frame: map
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 45.0
+      X: -0.4
+      Y: 0.2
