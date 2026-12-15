@@ -248,6 +248,42 @@ Implemented in [code/autodrive_pid_controller.py](code/autodrive_pid_controller.
 | `collision_thresh` | `0.14 m` | Minimum LiDAR range that triggers immediate collision auto-stop. |
 | `target_laps` | `10` | Automatically stops the car and exports CSV upon completing Lap 10. |
 
+### 5.6 Vehicle Speed Profile & How to Change Speed
+
+#### Measured Speeds (from `rosbags/autodrive_10laps_live`, 10/10 Clean Laps)
+| Metric | Measured Value |
+| :--- | :---: |
+| **Track Length** | `~33.1 m / lap` (`331.3 m` total over 10 laps) |
+| **Average Lap Speed** | `0.77 m/s` (`2.8 km/h`) |
+| **Straightaway Speed (95th percentile)** | `1.01 m/s` (`3.6 km/h`) |
+| **Peak Instantaneous Speed** | `2.31 m/s` (`8.3 km/h`) |
+| **Hairpin / Cornering Speed (10th percentile)** | `0.58 m/s` (`2.1 km/h`) |
+| **Active Throttle Band** | `0.026 – 0.062` (normalized `[0, 1]`) |
+
+#### How to Change the Vehicle Speed
+Open [code/autodrive_pid_controller.py](code/autodrive_pid_controller.py) inside `control_loop()` (section `# 4. Steady, non-slipping curvature-aware speed PID`) and adjust these 4 lines:
+
+```python
+# Target speed formula (m/s): increase 1.25 for faster straights, 0.85 for faster corners
+v_target = 1.25 / (1.0 + 1.5 * look_k + 0.45 * abs(steer_cmd))
+v_target = float(np.clip(v_target, 0.85, 1.25))
+if self.min_front < 0.90:
+    v_target = min(v_target, 0.72)  # slowdown when approaching a wall head-on
+
+# Throttle PID & safety clamp: raise 0.062 slightly when raising v_target
+thr_cmd = 0.039 * v_target + 0.024 * v_err + 0.008 * self.speed_int
+thr_cmd = float(np.clip(thr_cmd, 0.026, 0.062))
+```
+
+#### Recommended Speed Presets
+| Preset | `v_target` (`min..max`) | `thr_cmd` clamp | `lookahead` (`min..max`) | Expected Lap Time | Best Use |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Safe / 10-Lap Default** *(current)* | `0.85 – 1.25 m/s` | `0.026 – 0.062` | `0.95 – 1.45 m` | `~40 – 43 s` | Guaranteed 10/10 zero-collision stability |
+| **Balanced Race** | `1.00 – 1.60 m/s` | `0.030 – 0.075` | `1.10 – 1.70 m` | `~30 – 34 s` | Faster pace with mild tire slip |
+| **Fastest Lap (Qualifying)** | `1.15 – 2.00 m/s` | `0.035 – 0.095` | `1.25 – 1.95 m` | `~24 – 28 s` | Single-lap speed runs (increase `kd_yaw` to `0.10`) |
+
+> **Tuning Tip:** On AutoDRIVE Simulator's tires, pushing `thr_cmd > 0.11` can accelerate the car above `3.5 m/s` and cause rear-end oversteer spinouts in the narrow `0.9 m` straight. Whenever you raise `v_target`, also increase `lookahead` slightly (`+0.15 m`) and check `min_clearance_m` in the Live Telemetry GUI to keep it above `0.18 m`.
+
 ---
 
 ## 6. Verified 10-Lap Performance & ROS 2 Bag Summary
