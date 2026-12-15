@@ -20,15 +20,15 @@ Complete, reproducible autonomous racing pipeline for **Track 3 (`Track3_F1Tenth
 > **Note on GitHub Video Playback:** GitHub blocks embedded YouTube `<iframe>` players inside `README.md`. Click the YouTube thumbnail below to watch the full HD AutoDRIVE simulation in your browser, and view the auto-playing ROS 2 bag replay GIF inline.
 
 ### AutoDRIVE Simulator — 10-Lap Autonomous Run (Main Simulation)
-[![AutoDRIVE 10-Lap Autonomous Run — Click to Watch on YouTube](https://img.youtube.com/vi/am23-VrFQ6E/hqdefault.jpg)](https://youtu.be/am23-VrFQ6E)
+[![AutoDRIVE 10-Lap Autonomous Run — Click to Watch on YouTube](https://img.youtube.com/vi/r8CzXtPbWVw/hqdefault.jpg)](https://youtu.be/r8CzXtPbWVw)
 
-- **Watch Full HD on YouTube:** [https://youtu.be/am23-VrFQ6E](https://youtu.be/am23-VrFQ6E)
+- **Watch Full HD on YouTube:** [https://youtu.be/r8CzXtPbWVw](https://youtu.be/r8CzXtPbWVw)
 
 ### ROS 2 Bag Replay (`autodrive_10laps_live`)
-[![ROS 2 Bag Replay Preview (Auto-Playing GIF)](videos/rosbag_replay_preview.gif)](videos/rosbag_replay_new_track3.mp4)
+[![ROS 2 Bag Replay Preview — Click to Watch Full HD on YouTube](videos/rosbag_replay_preview.gif)](https://youtu.be/am23-VrFQ6E)
 
+- **Watch Full HD on YouTube:** [https://youtu.be/am23-VrFQ6E](https://youtu.be/am23-VrFQ6E)
 - **Download Local MP4 (Git LFS):** [videos/rosbag_replay_new_track3.mp4](videos/rosbag_replay_new_track3.mp4)
-- **YouTube Link Slot:** *(Optional — add YouTube URL here if uploaded)*
 
 ---
 
