@@ -9,6 +9,18 @@ Complete end-to-end autonomous racing pipeline for **Track 3 (`Track3_F1Tenth`, 
 
 ---
 
+## Quick Download — Ready-to-Run AutoDRIVE Simulator (No Unity Required!)
+
+You do **not** need to install Unity or rebuild the scene. Download the pre-built Windows simulator with **Track 3 (closed-gap curved barriers, chequered-flag spawn, full Trackcam)** already loaded on startup:
+
+- **Download:** [AutoDRIVE_Track3_Windows.zip (336 MB — GitHub Release `v1.0-track3-simulator`)](https://github.com/Bishal-yeti/Project_Track3_F1Tenth/releases/download/v1.0-track3-simulator/AutoDRIVE_Track3_Windows.zip)
+- **Run:** Unzip and launch:
+  ```powershell
+  & ".\AutoDRIVE_Track3_Windows\AutoDRIVE Simulator.exe" -force-d3d11 -screen-fullscreen 0 -screen-width 1280 -screen-height 720
+  ```
+
+---
+
 ## Repository Structure
 
 ```text
