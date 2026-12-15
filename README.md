@@ -17,17 +17,18 @@ Complete, reproducible autonomous racing pipeline for **Track 3 (`Track3_F1Tenth
 
 ## 1. Video Demonstrations (Watch in Browser)
 
+> **Note on GitHub Video Playback:** GitHub blocks embedded YouTube `<iframe>` players inside `README.md`. Below, the animated preview plays **automatically inline on GitHub**, and clicking it opens the full HD video directly in your browser on YouTube.
+
 ### ROS 2 Bag Replay (`autodrive_10laps_live`)
-Click the thumbnail below to watch the ROS 2 bag replay directly in your browser:
+[![ROS 2 Bag Replay Preview — Click to Watch Full HD on YouTube](videos/rosbag_replay_preview.gif)](https://youtu.be/am23-VrFQ6E)
 
-[![ROS 2 Bag Replay — Track 3 F1TENTH](https://img.youtube.com/vi/am23-VrFQ6E/maxresdefault.jpg)](https://youtu.be/am23-VrFQ6E)
-
-> Direct Link: https://youtu.be/am23-VrFQ6E
+- **Watch Full HD on YouTube:** [https://youtu.be/am23-VrFQ6E](https://youtu.be/am23-VrFQ6E)
+- **Download Local MP4 (Git LFS):** [videos/rosbag_replay_new_track3.mp4](videos/rosbag_replay_new_track3.mp4)
 
 ### AutoDRIVE Simulator — 10-Lap Autonomous Run *(Video Slot Ready)*
-> **Coming Soon / Placeholder:** Replace `VIDEO_ID` below once uploaded to YouTube:
+> **Placeholder:** Once your 10-lap AutoDRIVE Simulator video is uploaded to YouTube, replace `VIDEO_ID` below (or drag-and-drop the `.mp4` directly into GitHub's web editor for GitHub's native inline `<video>` player):
 > ```markdown
-> [![AutoDRIVE 10-Lap Run — Track 3 F1TENTH](https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg)](https://youtu.be/VIDEO_ID)
+> [![AutoDRIVE 10-Lap Run — Click to Watch on YouTube](https://img.youtube.com/vi/VIDEO_ID/hqdefault.jpg)](https://youtu.be/VIDEO_ID)
 > ```
 
 ---
@@ -209,6 +210,45 @@ Implemented in [code/autodrive_pid_controller.py](code/autodrive_pid_controller.
 
 7. **Safety Latches:** If $\min(\text{LiDAR}) < 0.14\text{ m}$ (collision) or $\text{laps} = 10$, the controller immediately latches $u_{\text{thr}} = 0, u_{\text{steer}} = 0$. Clicking **Reset** in AutoDRIVE Simulator automatically unlatches and restarts cleanly.
 
+### 5.5 Controller Deep Dive — Location, ROS 2 I/O, Execution Flow & Parameters
+
+- **Controller File:** [code/autodrive_pid_controller.py](code/autodrive_pid_controller.py) (ROS 2 node: `autodrive_pid_controller`, class `AutoDrivePIDController`, control loop at **`25 Hz`** / `40 ms`).
+- **Waypoints Input:** [waypoints_new_track3/smoothed_path.csv](waypoints_new_track3/smoothed_path.csv) (`450` periodic cubic B-spline points in AutoDRIVE IPS coordinates).
+- **Lap Output File:** [data/autodrive_10laps_times.csv](data/autodrive_10laps_times.csv) (auto-written on Lap 10 completion).
+
+#### ROS 2 Topic Interface (`KEEP_LAST, depth=1` Zero-Lag QoS)
+| Direction | Topic | Message Type | Role in Controller |
+| :---: | :--- | :--- | :--- |
+| **Sub** | `/autodrive/f1tenth_1/ips` | `geometry_msgs/msg/Point` | Vehicle ground-truth $(x, y)$ position, real speed estimation $\hat{v} = \Delta s/\Delta t$, lap crossing & Reset detection. |
+| **Sub** | `/autodrive/f1tenth_1/imu` | `sensor_msgs/msg/Imu` | Vehicle heading $\psi$ (from quaternion) and yaw rate $\dot{\psi} = \Delta\psi/\Delta t$. |
+| **Sub** | `/autodrive/f1tenth_1/lidar` | `sensor_msgs/msg/LaserScan` | Front obstacle slowdown (`±18°`), side quadratic wall-guard (`±20°..80°`), and collision detection (`< 0.14 m`). |
+| **Pub** | `/autodrive/f1tenth_1/steering_command` | `std_msgs/msg/Float32` | Normalized steering in `[-0.88, +0.88]` (`+` = LEFT / CCW, `-` = RIGHT / CW through AutoDRIVE bridge). |
+| **Pub** | `/autodrive/f1tenth_1/throttle_command` | `std_msgs/msg/Float32` | Normalized forward throttle in `[0.026, 0.062]` (or `0.0` when latched stopped). |
+
+#### Step-by-Step Control Pipeline (Every `40 ms` Tick)
+1. **Check Safety Latch:** If `stopped == True` (collision or 10/10 laps done), publish `0.0` throttle & steering and return.
+2. **Lead-Predict Pose:** Project $(x, y, \psi)$ forward by `dt_lag = 0.14 s` using $(\hat{v}, \dot{\psi})$ to cancel Windows ↔ WSL2 WebSocket latency.
+3. **Locate Target Waypoint:** Find the nearest waypoint index $i$ to $(\hat{x}, \hat{y})$, then walk forward along the closed loop by $L_d = \operatorname{clip}(0.95 + 0.25\hat{v},\, 0.95,\, 1.45)\text{ m}$ to pick lookahead target $(x_t, y_t)$.
+4. **Compute Steering:** Transform $(x_t, y_t)$ into the vehicle frame, compute Pure Pursuit angle $\delta_{\text{PP}}$, add quadratic LiDAR wall-guard $b_{\text{LiDAR}}$, subtract yaw-rate-error damping $0.06\,e_{\dot{\psi}}$, normalize by $\delta_{\max}$, and apply a light low-pass filter (`0.65·new + 0.35·prev`).
+5. **Compute Throttle:** Look ahead 24 waypoints for max upcoming curvature $\kappa_{\max}$, compute curvature-scaled target speed $v_{\text{target}}$, run feedforward + PI speed control on $(v_{\text{target}} - \hat{v})$, rate-limit (`±0.012/tick`), and publish.
+
+#### Complete Tuned Parameter Reference
+| Parameter | Value | Meaning / Tuning Effect |
+| :--- | :---: | :--- |
+| `dt_lag` | `0.14 s` | Forward prediction horizon; cancels WebSocket/bridge phase lag to stop straight-line S-weaving. |
+| `wheelbase` | `0.33 m` | F1TENTH physical wheelbase used in Pure Pursuit and kinematic desired yaw rate. |
+| `lookahead` | `0.95 + 0.25·v` (`[0.95, 1.45] m`) | Shorter = sharper corner tracking; longer = smoother straights. |
+| `pp_gain` | `0.92` | Proportional scaling on Pure Pursuit steering angle. |
+| `kd_yaw` | `0.06` | Damping gain on yaw-rate error $e_{\dot{\psi}}$; prevents oversteer without fighting turns. |
+| `max_steer` | `0.5236 rad` (`30°`) | Maximum physical steering angle for normalization. |
+| `steer_clamp` | `±0.88` | Caps peak steering command to prevent tire breakaway on slippery surfaces. |
+| `lidar_thresh` / `gain` | `0.38 m` / `2.2` | Distance where quadratic side wall-repulsion activates (inactive in lane center). |
+| `v_target` range | `0.85 – 1.25 m/s` | Minimum hairpin speed and maximum straight speed. |
+| `k_ff` / `kp` / `ki` | `0.039` / `0.024` / `0.008` | Feedforward + Proportional + Integral gains for IPS speed PID. |
+| `throttle` clamp | `[0.026, 0.062]` | Steady throttle window preventing spinouts (`>0.10`) and stop-and-go coasting (`0.0`). |
+| `collision_thresh` | `0.14 m` | Minimum LiDAR range that triggers immediate collision auto-stop. |
+| `target_laps` | `10` | Automatically stops the car and exports CSV upon completing Lap 10. |
+
 ---
 
 ## 6. Verified 10-Lap Performance & ROS 2 Bag Summary
@@ -246,36 +286,53 @@ Verified via `ros2 bag info rosbags/autodrive_10laps_live`:
 
 ---
 
-## 7. Step-by-Step Run, Record & Replay Commands
+## 7. Step-by-Step Run, Record & Replay Commands (With Explanations)
 
 ### A. Run the 10-Lap Autonomous Race on AutoDRIVE Simulator
-Open 3 WSL terminals + Windows PowerShell:
+Open **3 WSL terminals** + **Windows PowerShell** and run each step in order:
 
-1. **WSL Terminal 1 — AutoDRIVE Bridge + TF Broadcaster:**
-   ```bash
-   source /opt/ros/humble/setup.bash
-   export PYTHONPATH="$HOME/autodrive_ws/venv/lib/python3.10/site-packages:$PYTHONPATH"
-   source ~/autodrive_ws/install/setup.bash
-   source ~/track3_ws/install/setup.bash
-   fuser -k 4567/tcp 2>/dev/null || true
-   ros2 launch autodrive_f1tenth simulator_bringup_headless.launch.py &
-   ros2 run f1tenth_global_planner sim_tf_broadcaster_node
-   ```
-2. **WSL Terminal 2 — AutoDRIVE PID Controller:**
-   ```bash
-   source /opt/ros/humble/setup.bash
-   python3 code/autodrive_pid_controller.py
-   ```
-3. **WSL Terminal 3 — Live Telemetry GUI Window:**
-   ```bash
-   source /opt/ros/humble/setup.bash
-   python3 code/live_telemetry_gui.py
-   ```
-4. **Windows PowerShell — Launch AutoDRIVE Simulator:**
-   ```powershell
-   & "E:\AutoDRIVE_Track3_Windows\AutoDRIVE Simulator.exe" -force-d3d11 -screen-fullscreen 0 -screen-width 1280 -screen-height 720
-   ```
-   In the AutoDRIVE UI: switch to **Trackcam**, click **Connect**, switch to **Autonomous**, and click **Reset**.
+#### 1. WSL Terminal 1 — AutoDRIVE Bridge + TF Broadcaster
+```bash
+source /opt/ros/humble/setup.bash
+export PYTHONPATH="$HOME/autodrive_ws/venv/lib/python3.10/site-packages:$PYTHONPATH"
+source ~/autodrive_ws/install/setup.bash
+source ~/track3_ws/install/setup.bash
+fuser -k 4567/tcp 2>/dev/null || true
+ros2 launch autodrive_f1tenth simulator_bringup_headless.launch.py &
+ros2 run f1tenth_global_planner sim_tf_broadcaster_node
+```
+**What each command does:**
+- `source /opt/ros/humble/setup.bash` — Loads ROS 2 Humble CLI tools (`ros2`) and core libraries into the shell.
+- `export PYTHONPATH=...` — Gives the AutoDRIVE bridge access to its Python virtualenv (`python-socketio`, `gevent`, `flask`).
+- `source ~/autodrive_ws/install/setup.bash` & `~/track3_ws/install/setup.bash` — Registers the `autodrive_f1tenth` and `f1tenth_global_planner` ROS 2 packages.
+- `fuser -k 4567/tcp` — Frees TCP port `4567` if an old bridge instance is still running (prevents `Address already in use`).
+- `ros2 launch autodrive_f1tenth simulator_bringup_headless.launch.py &` — Starts the bidirectional Socket.IO ↔ ROS 2 bridge on port `4567` (headless, without opening RViz).
+- `ros2 run f1tenth_global_planner sim_tf_broadcaster_node` — Reads `/autodrive/f1tenth_1/ips` and `/imu` and broadcasts the `map -> f1tenth_1` TF transform at 20 Hz.
+
+#### 2. WSL Terminal 2 — AutoDRIVE PID Controller
+```bash
+source /opt/ros/humble/setup.bash
+python3 code/autodrive_pid_controller.py
+```
+**What this does:** Launches `AutoDrivePIDController` (`v7`), loads the 450 smoothed waypoints from `waypoints_new_track3/smoothed_path.csv`, computes steering & throttle at 25 Hz, stops immediately on any collision, and automatically stops + saves `data/autodrive_10laps_times.csv` after 10 laps.
+
+#### 3. WSL Terminal 3 — Separate Live Telemetry GUI Window
+```bash
+source /opt/ros/humble/setup.bash
+python3 code/live_telemetry_gui.py
+```
+**What this does:** Opens a dedicated standalone Tkinter dashboard window showing live **Lap Counter (X/10)**, **Speed (m/s)**, **Current/Best Lap Time**, **Throttle**, **Steering**, **Min LiDAR Clearance**, **Collisions**, and a **Completed Lap Times** table.
+
+#### 4. Windows PowerShell — Launch AutoDRIVE Simulator
+```powershell
+& "E:\AutoDRIVE_Track3_Windows\AutoDRIVE Simulator.exe" -force-d3d11 -screen-fullscreen 0 -screen-width 1280 -screen-height 720
+```
+**What each flag does:**
+- `-force-d3d11` — Forces Direct3D 11 rendering (prevents Direct3D 12 crashes on older NVIDIA GPUs such as GT 730).
+- `-screen-fullscreen 0 -screen-width 1280 -screen-height 720` — Launches in a clean `1280×720` window so you can place it side-by-side with the Telemetry GUI without overlapping.
+- In the AutoDRIVE UI: switch camera to **Trackcam**, click **Connect** (`127.0.0.1:4567`), switch to **Autonomous**, and click **Reset**.
+
+---
 
 ### B. Record a ROS 2 Bag (Optional WSL Terminal 4)
 ```bash
@@ -285,22 +342,35 @@ ros2 bag record -o rosbags/autodrive_10laps_live \
   /autodrive/f1tenth_1/speed /autodrive/f1tenth_1/throttle_command \
   /autodrive/f1tenth_1/steering_command /tf
 ```
+**What this does:** Records all sensor streams (`lidar`, `ips`, `imu`, `speed`), controller outputs (`throttle_command`, `steering_command`), and transforms (`/tf`) into an SQLite3 ROS 2 bag folder (`rosbags/autodrive_10laps_live`). Press `Ctrl + C` when Lap 10 finishes to flush and close the `.db3` database cleanly.
+
+---
 
 ### C. Replay a ROS 2 Bag in RViz2
-- **WSL Terminal 1 (Map Server + Static Lidar TF + RViz2):**
-  ```bash
-  source /opt/ros/humble/setup.bash
-  PROJ="$(pwd)"
-  ros2 run nav2_map_server map_server --ros-args -p yaml_filename:="$PROJ/maps/Track3_AutoDRIVE_IPS.yaml" &
-  until ros2 node list 2>/dev/null | grep -q "/map_server"; do sleep 0.5; done
-  sleep 0.5
-  ros2 lifecycle set /map_server configure && ros2 lifecycle set /map_server activate
-  ros2 run tf2_ros static_transform_publisher 0 0 0.1 0 0 0 f1tenth_1 lidar &
-  rviz2 -d "$PROJ/code/config/ctrl_new_track3.rviz"
-  ```
-- **WSL Terminal 2 (Bag Info + Replay):**
-  ```bash
-  source /opt/ros/humble/setup.bash
-  ros2 bag info rosbags/autodrive_10laps_live
-  ros2 bag play rosbags/autodrive_10laps_live --rate 2.0 --read-ahead-queue-size 5000
-  ```
+#### WSL Terminal 1 — Map Server + Static Lidar TF + RViz2
+```bash
+source /opt/ros/humble/setup.bash
+PROJ="$(pwd)"
+ros2 run nav2_map_server map_server --ros-args -p yaml_filename:="$PROJ/maps/Track3_AutoDRIVE_IPS.yaml" &
+until ros2 node list 2>/dev/null | grep -q "/map_server"; do sleep 0.5; done
+sleep 0.5
+ros2 lifecycle set /map_server configure && ros2 lifecycle set /map_server activate
+ros2 run tf2_ros static_transform_publisher 0 0 0.1 0 0 0 f1tenth_1 lidar &
+rviz2 -d "$PROJ/code/config/ctrl_new_track3.rviz"
+```
+**What each command does:**
+- `nav2_map_server map_server` — Loads the Track 3 occupancy grid (`Track3_AutoDRIVE_IPS.yaml`) onto `/map`.
+- `until ros2 node list ...` — Waits until `/map_server` is fully registered before sending lifecycle commands (prevents `Node not found`).
+- `ros2 lifecycle set /map_server configure && activate` — Transitions `map_server` to Active so it publishes the map with `Transient Local` QoS to RViz2.
+- `static_transform_publisher 0 0 0.1 0 0 0 f1tenth_1 lidar` — Attaches the `lidar` sensor frame `0.1 m` above `f1tenth_1` so replayed LiDAR points render in RViz2 without TF errors.
+- `rviz2 -d ...` — Opens RViz2 pre-configured with Map, Grid, LiDAR, TF, and Smoothed Trajectory displays.
+
+#### WSL Terminal 2 — Inspect & Replay the Bag
+```bash
+source /opt/ros/humble/setup.bash
+ros2 bag info rosbags/autodrive_10laps_live
+ros2 bag play rosbags/autodrive_10laps_live --rate 2.0 --read-ahead-queue-size 5000
+```
+**What each command does:**
+- `ros2 bag info` — Prints bag duration, file size, message counts, and topic types.
+- `ros2 bag play --rate 2.0 --read-ahead-queue-size 5000` — Replays all recorded topics at 2× speed with a large read-ahead buffer to prevent queue starvation warnings.
