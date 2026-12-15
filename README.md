@@ -17,19 +17,18 @@ Complete, reproducible autonomous racing pipeline for **Track 3 (`Track3_F1Tenth
 
 ## 1. Video Demonstrations (Watch in Browser)
 
-> **Note on GitHub Video Playback:** GitHub blocks embedded YouTube `<iframe>` players inside `README.md`. Below, the animated preview plays **automatically inline on GitHub**, and clicking it opens the full HD video directly in your browser on YouTube.
+> **Note on GitHub Video Playback:** GitHub blocks embedded YouTube `<iframe>` players inside `README.md`. Click the YouTube thumbnail below to watch the full HD AutoDRIVE simulation in your browser, and view the auto-playing ROS 2 bag replay GIF inline.
 
-### ROS 2 Bag Replay (`autodrive_10laps_live`)
-[![ROS 2 Bag Replay Preview — Click to Watch Full HD on YouTube](videos/rosbag_replay_preview.gif)](https://youtu.be/am23-VrFQ6E)
+### AutoDRIVE Simulator — 10-Lap Autonomous Run (Main Simulation)
+[![AutoDRIVE 10-Lap Autonomous Run — Click to Watch on YouTube](https://img.youtube.com/vi/am23-VrFQ6E/hqdefault.jpg)](https://youtu.be/am23-VrFQ6E)
 
 - **Watch Full HD on YouTube:** [https://youtu.be/am23-VrFQ6E](https://youtu.be/am23-VrFQ6E)
-- **Download Local MP4 (Git LFS):** [videos/rosbag_replay_new_track3.mp4](videos/rosbag_replay_new_track3.mp4)
 
-### AutoDRIVE Simulator — 10-Lap Autonomous Run *(Video Slot Ready)*
-> **Placeholder:** Once your 10-lap AutoDRIVE Simulator video is uploaded to YouTube, replace `VIDEO_ID` below (or drag-and-drop the `.mp4` directly into GitHub's web editor for GitHub's native inline `<video>` player):
-> ```markdown
-> [![AutoDRIVE 10-Lap Run — Click to Watch on YouTube](https://img.youtube.com/vi/VIDEO_ID/hqdefault.jpg)](https://youtu.be/VIDEO_ID)
-> ```
+### ROS 2 Bag Replay (`autodrive_10laps_live`)
+[![ROS 2 Bag Replay Preview (Auto-Playing GIF)](videos/rosbag_replay_preview.gif)](videos/rosbag_replay_new_track3.mp4)
+
+- **Download Local MP4 (Git LFS):** [videos/rosbag_replay_new_track3.mp4](videos/rosbag_replay_new_track3.mp4)
+- **YouTube Link Slot:** *(Optional — add YouTube URL here if uploaded)*
 
 ---
 
