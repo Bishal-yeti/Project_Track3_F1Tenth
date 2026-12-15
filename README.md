@@ -374,3 +374,34 @@ ros2 bag play rosbags/autodrive_10laps_live --rate 2.0 --read-ahead-queue-size 5
 **What each command does:**
 - `ros2 bag info` — Prints bag duration, file size, message counts, and topic types.
 - `ros2 bag play --rate 2.0 --read-ahead-queue-size 5000` — Replays all recorded topics at 2× speed with a large read-ahead buffer to prevent queue starvation warnings.
+
+
+---
+
+## Speed
+
+### Controller & Config File Locations
+- **PID Controller Node:** `/home/ad/f1tenth_pid_controller/src/f1tenth_pid_controller/f1tenth_pid_controller/pid_controller_node.py` (symlinked at `/home/ad/autodrive_ws/src/f1tenth_pid_controller`)
+- **Parameters File:** `/home/ad/f1tenth_pid_controller/src/f1tenth_pid_controller/config/pid_params.yaml`
+- **Gap-Follow Controller:** `/home/ad/autodrive_ws/src/f1tenth-gap-follow-autodrive/gap_follow`
+
+### Current Velocity Settings (`pid_params.yaml`)
+- `base_speed`: `1.5` m/s (target speed on straights)
+- `min_speed`: `0.9` m/s (minimum target speed in curves, scaled by `curvature_gain: 1.2`)
+- `max_throttle`: `0.12` (safety throttle ceiling; `0.14` reached `3.58 m/s` on this simulator)
+- `throttle_feedforward_per_mps`: `0.06`
+- `kp_speed` / `ki_speed` / `kd_speed`: `0.06` / `0.015` / `0.0`
+
+### Procedure to Change the Speed
+1. Open the parameters file:
+   ```bash
+   nano /home/ad/f1tenth_pid_controller/src/f1tenth_pid_controller/config/pid_params.yaml
+   ```
+2. Update `base_speed` (and `min_speed` if you want faster cornering).
+3. If you increase `base_speed` significantly, also raise `max_throttle` (e.g., from `0.12` to `0.14`–`0.20`) so the throttle ceiling does not cap the car's speed.
+4. Rebuild (if not using `--symlink-install`) and relaunch the controller:
+   ```bash
+   cd /home/ad/autodrive_ws
+   colcon build --packages-select f1tenth_pid_controller --symlink-install
+   ```
+   Then restart the controller launch file.
