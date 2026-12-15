@@ -253,23 +253,24 @@ Implemented in [code/autodrive_pid_controller.py](code/autodrive_pid_controller.
 ## 6. Verified 10-Lap Performance & ROS 2 Bag Summary
 
 ### AutoDRIVE Simulator — 10-Lap Run ([data/autodrive_10laps_times.csv](data/autodrive_10laps_times.csv))
-- **Laps Completed:** `10 / 10` (auto-stopped cleanly at Lap 10)
+Extracted directly from the recorded live ROS 2 bag (`rosbags/autodrive_10laps_live`):
+- **Laps Completed:** `10 / 10` (auto-stopped cleanly after Lap 10)
 - **Collisions:** **`0`**
-- **Minimum LiDAR Clearance:** **`0.201 m`**
-- **Fastest Lap:** **`55.522 s`** (Lap 10)
+- **Minimum LiDAR Clearance:** **`0.212 m`**
+- **Fastest Lap:** **`40.384 s`** (Lap 5)
 
-| Lap | Lap Time (s) | Collisions | Min Clearance (m) |
-| :---: | :---: | :---: | :---: |
-| 1 *(incl. connect wait)* | 383.757 | 0 | 0.27 |
-| 2 | 62.764 | 0 | 0.22 |
-| 3 | 59.560 | 0 | 0.20 |
-| 4 | 62.880 | 0 | 0.20 |
-| 5 | 61.924 | 0 | 0.20 |
-| 6 | 58.852 | 0 | 0.20 |
-| 7 | 60.264 | 0 | 0.20 |
-| 8 | 60.697 | 0 | 0.20 |
-| 9 | 60.344 | 0 | 0.20 |
-| **10 (Best)** | **55.522** | **0** | **0.201** |
+| Lap | Lap Time (s) | Delta vs. Best (s) | Collisions | Min Clearance (m) |
+| :---: | :---: | :---: | :---: | :---: |
+| 1 | 43.689 | +3.305 | 0 | 0.212 |
+| 2 | 43.120 | +2.736 | 0 | 0.212 |
+| 3 | 42.444 | +2.060 | 0 | 0.212 |
+| 4 | 40.833 | +0.449 | 0 | 0.212 |
+| **5 (Best)** | **40.384** | **BEST** | **0** | **0.212** |
+| 6 | 41.624 | +1.240 | 0 | 0.212 |
+| 7 | 40.570 | +0.186 | 0 | 0.212 |
+| 8 | 41.176 | +0.792 | 0 | 0.212 |
+| 9 | 40.478 | +0.094 | 0 | 0.212 |
+| 10 | 40.737 | +0.353 | 0 | 0.212 |
 
 ### Recorded Live AutoDRIVE ROS 2 Bag (`rosbags/autodrive_10laps_live`)
 Verified via `ros2 bag info rosbags/autodrive_10laps_live`:
