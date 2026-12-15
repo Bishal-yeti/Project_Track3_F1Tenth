@@ -25,9 +25,9 @@ Complete, reproducible autonomous racing pipeline for **Track 3 (`Track3_F1Tenth
 - **Watch Full HD on YouTube:** [https://youtu.be/r8CzXtPbWVw](https://youtu.be/r8CzXtPbWVw)
 
 ### ROS 2 Bag Replay (`autodrive_10laps_live`)
-[![ROS 2 Bag Replay Preview — Click to Watch Full HD on YouTube](videos/rosbag_replay_preview.gif)](https://youtu.be/am23-VrFQ6E)
+[![ROS 2 Bag Replay Preview — Click to Watch Full HD on YouTube](videos/rosbag_replay_preview.gif)](https://youtu.be/Ivq-ppUmyFk)
 
-- **Watch Full HD on YouTube:** [https://youtu.be/am23-VrFQ6E](https://youtu.be/am23-VrFQ6E)
+- **Watch Full HD on YouTube:** [https://youtu.be/Ivq-ppUmyFk](https://youtu.be/Ivq-ppUmyFk)
 - **Download Local MP4 (Git LFS):** [videos/rosbag_replay_new_track3.mp4](videos/rosbag_replay_new_track3.mp4)
 
 ---
